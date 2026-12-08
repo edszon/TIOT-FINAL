@@ -1,5 +1,7 @@
 # Sistema IoT Inteligente com Agente LLM (Gemini + Home Assistant + MQTT + WhatsApp + Sala 3D)
 
+# GRAVAÇÃO: https://drive.google.com/file/d/1eCumcWNim1IZ51uXpbri6YpLhSkkOXuu/view?usp=sharing
+
 Projeto completo da **Unidade III** integrando **Home Assistant**, **Broker MQTT (Mosquitto)**, **Simulador IoT Físico**, **Ponte para Bot WhatsApp de Terceiros (em Grupo)**, **Agente LLM com Function Calling e Speech-to-Text via Gemini API**, além de um **Gêmeo Digital 3D interativo** com **Caixa de Som Reativa (Interfone Acústico)**.
 
 ---
