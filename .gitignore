@@ -1,0 +1,29 @@
+# Variáveis de ambiente e segredos
+.env
+*.env.local
+
+# Banco de dados e logs de auditoria locais
+dados/*.db
+dados/*.db-*
+dados/*.jsonl
+
+# Mídias temporárias da ponte WhatsApp e gravações brutas de vídeo
+ponte_whatsapp/midia/*
+!ponte_whatsapp/midia/.gitkeep
+gravacoes/
+
+# Dependências e caches
+ponte_whatsapp/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Sessões não versionadas e arquivos runtime do Home Assistant
+.wwebjs_auth/
+ponte_whatsapp/.wwebjs_auth/
+ponte_whatsapp/.wwebjs_cache/
+home_assistant/.storage/
+home_assistant/home-assistant_v2.db*
+home_assistant/*.log
+home_assistant/deps/
+home_assistant/tts/

@@ -1,0 +1,97 @@
+# ==============================================================================
+# Configuração principal do Home Assistant — Sala Inteligente IoT
+# Observação: Na primeira inicialização em http://localhost:8123, adicione a
+# integração "MQTT" em Configurações > Dispositivos e Serviços apontando para:
+#   Broker: mosquitto | Porta: 1883
+# ==============================================================================
+
+default_config:
+
+lovelace:
+  mode: yaml
+
+automation: !include automations.yaml
+
+mqtt:
+  sensor:
+    - name: "Temperatura da Sala"
+      unique_id: "sala_temperatura_iot"
+      state_topic: "casa/sensores/temperatura"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      icon: mdi:thermometer
+
+    - name: "Umidade da Sala"
+      unique_id: "sala_umidade_iot"
+      state_topic: "casa/sensores/umidade"
+      unit_of_measurement: "%"
+      device_class: humidity
+      state_class: measurement
+      icon: mdi:water-percent
+
+    - name: "Nivel de Ruido da Sala"
+      unique_id: "sala_ruido_iot"
+      state_topic: "casa/sensores/ruido"
+      unit_of_measurement: "dB"
+      state_class: measurement
+      icon: mdi:volume-high
+
+    - name: "Status do Sensor IoT"
+      unique_id: "sala_status_sensor_iot"
+      state_topic: "casa/sensores/status"
+      icon: mdi:chip
+
+  switch:
+    - name: "Ventilador da Sala"
+      unique_id: "sala_ventilador_iot"
+      command_topic: "casa/dispositivos/ventilador/comando"
+      state_topic: "casa/dispositivos/ventilador/estado"
+      payload_on: "LIGAR"
+      payload_off: "DESLIGAR"
+      state_on: "LIGAR"
+      state_off: "DESLIGAR"
+      icon: mdi:fan
+
+    - name: "Lampada da Sala"
+      unique_id: "sala_lampada_iot"
+      command_topic: "casa/dispositivos/lampada/comando"
+      state_topic: "casa/dispositivos/lampada/estado"
+      payload_on: "LIGAR"
+      payload_off: "DESLIGAR"
+      state_on: "LIGAR"
+      state_off: "DESLIGAR"
+      icon: mdi:ceiling-light
+
+    - name: "Bomba de Agua"
+      unique_id: "sala_bomba_agua_iot"
+      command_topic: "casa/dispositivos/bomba_agua/comando"
+      state_topic: "casa/dispositivos/bomba_agua/estado"
+      payload_on: "LIGAR"
+      payload_off: "DESLIGAR"
+      state_on: "LIGAR"
+      state_off: "DESLIGAR"
+      icon: mdi:water-pump
+
+    - name: "Caixa de Som"
+      unique_id: "sala_caixa_som_iot"
+      command_topic: "casa/dispositivos/caixa_som/comando"
+      state_topic: "casa/dispositivos/caixa_som/estado"
+      payload_on: "LIGAR"
+      payload_off: "DESLIGAR"
+      state_on: "LIGAR"
+      state_off: "DESLIGAR"
+      icon: mdi:speaker
+
+  select:
+    - name: "Cenario de Simulacao"
+      unique_id: "sala_cenario_simulacao_iot"
+      command_topic: "casa/simulacao/cenario/comando"
+      state_topic: "casa/simulacao/cenario/estado"
+      options:
+        - "normal"
+        - "onda_calor"
+        - "queda_umidade"
+        - "falha_sensor"
+        - "modo_festa"
+      icon: mdi:flask-outline

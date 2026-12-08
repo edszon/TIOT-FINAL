@@ -1,0 +1,78 @@
+# ==============================================================================
+# Dashboard Lovelace — Sala Inteligente IoT
+# Como importar no Home Assistant:
+#   Visão Geral > Editar Painel (lápis) > Menu (3 pontos) > Editor de Configuração Bruto
+#   Cole o conteúdo abaixo e salve.
+# ==============================================================================
+
+title: Sala Inteligente IoT
+views:
+  - title: Visão Geral da Sala
+    path: sala-iot
+    icon: mdi:home-automation
+    cards:
+      - type: markdown
+        title: Gêmeo Digital 3D e Simulação
+        content: |
+          Acompanhe a sala em tempo real com a **Caixa de Som Interativa** e os dispositivos animados em 3D:
+          👉 **[Abrir Sala 3D Interativa](http://localhost:8088)**
+
+          *Cenários disponíveis no seletor:* `normal`, `onda_calor`, `queda_umidade`, `falha_sensor`, `modo_festa`.
+
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.temperatura_da_sala
+            name: Temperatura
+            min: 15
+            max: 45
+            needle: true
+            severity:
+              green: 15
+              yellow: 26
+              red: 30
+
+          - type: gauge
+            entity: sensor.umidade_da_sala
+            name: Umidade
+            min: 15
+            max: 90
+            needle: true
+            severity:
+              red: 15
+              yellow: 35
+              green: 45
+
+      - type: entities
+        title: Telemetria Complementar
+        show_header_toggle: false
+        entities:
+          - entity: sensor.nivel_de_ruido_da_sala
+            name: Nível de Ruído (Caixa de Som / Ambiente)
+          - entity: sensor.status_do_sensor_iot
+            name: Integridade do Sensor Virtual
+          - entity: select.cenario_de_simulacao
+            name: Cenário de Simulação Ativo
+
+      - type: entities
+        title: Dispositivos da Sala
+        show_header_toggle: false
+        entities:
+          - entity: switch.ventilador_da_sala
+            name: Ventilador
+          - entity: switch.lampada_da_sala
+            name: Lâmpada Inteligente
+          - entity: switch.bomba_de_agua
+            name: Bomba d'Água (Planta)
+          - entity: switch.caixa_de_som
+            name: Caixa de Som Interativa
+
+      - type: history-graph
+        title: Histórico Climático (Últimas 6 Horas)
+        hours_to_show: 6
+        refresh_interval: 15
+        entities:
+          - entity: sensor.temperatura_da_sala
+            name: Temperatura (°C)
+          - entity: sensor.umidade_da_sala
+            name: Umidade (%)

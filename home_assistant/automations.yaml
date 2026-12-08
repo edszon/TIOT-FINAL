@@ -1,0 +1,58 @@
+# ==============================================================================
+# Automações determinísticas do Home Assistant (independentes do LLM)
+# ==============================================================================
+
+- id: alerta_temperatura_alta_whatsapp
+  alias: "Alerta Crítico: Temperatura >= 30°C no WhatsApp e Caixa de Som"
+  description: "Automação fixa (sem LLM) que envia alerta no WhatsApp e toca aviso na caixa de som quando a temperatura atinge ou ultrapassa 30 °C."
+  mode: single
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.temperatura_da_sala
+      above: 29.9
+  action:
+    - service: mqtt.publish
+      data:
+        topic: "bot/saida"
+        payload: >
+          {"origem": "automacao_ha", "texto": "🚨 ALERTA AUTOMÁTICO (Home Assistant): Temperatura crítica detectada na sala ({{ states('sensor.temperatura_da_sala') }} °C ≥ 30 °C)! Regra determinística acionada sem depender do LLM."}
+    - service: mqtt.publish
+      data:
+        topic: "casa/dispositivos/caixa_som/tocar"
+        payload: >
+          {"tipo": "alerta_critico", "texto": "Atenção! Temperatura acima de trinta graus na sala!", "humor": "urgente", "volume": 0.85, "origem": "automacao_ha"}
+
+- id: alerta_falha_sensor_whatsapp
+  alias: "Alerta Crítico: Falha no Sensor Virtual"
+  description: "Notifica o grupo no WhatsApp caso o sensor entre em estado de falha."
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: sensor.status_do_sensor_iot
+      to: "falha_sensor"
+  action:
+    - service: mqtt.publish
+      data:
+        topic: "bot/saida"
+        payload: >
+          {"origem": "automacao_ha", "texto": "⚠️ ALERTA AUTOMÁTICO (Home Assistant): O sensor IoT da sala entrou em modo 'falha_sensor'. Leituras suspensas até restabelecimento."}
+
+- id: desligamento_seguranca_bomba
+  alias: "Segurança Determinística: Desligar Bomba após 15 minutos"
+  description: "Garante o desligamento da bomba d'água após 15 minutos contínuos, mesmo se o agente estiver fora do ar."
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: switch.bomba_de_agua
+      to: "on"
+      for:
+        minutes: 15
+  action:
+    - service: switch.turn_off
+      target:
+        entity_id: switch.bomba_de_agua
+    - service: mqtt.publish
+      data:
+        topic: "bot/saida"
+        payload: >
+          {"origem": "automacao_ha", "texto": "🛡️ SEGURANÇA (Home Assistant): A bomba d'água atingiu o tempo máximo de 15 minutos e foi desligada automaticamente."}

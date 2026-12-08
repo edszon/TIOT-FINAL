@@ -1,0 +1,122 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: iot_mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - dados_mosquitto:/mosquitto/data
+    networks:
+      - rede_iot
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: iot_homeassistant
+    restart: unless-stopped
+    ports:
+      - "8124:8123"
+    environment:
+      - TZ=America/Recife
+    volumes:
+      - ./home_assistant/configuration.yaml:/config/configuration.yaml
+      - ./home_assistant/automations.yaml:/config/automations.yaml
+      - ./home_assistant/dashboard.yaml:/config/dashboard.yaml
+      - ./home_assistant/dashboard.yaml:/config/ui-lovelace.yaml
+      - dados_homeassistant:/config
+    depends_on:
+      - mosquitto
+    networks:
+      - rede_iot
+
+  simulador_iot:
+    build:
+      context: ./simulador_iot
+    container_name: iot_simulador
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - CAMINHO_BANCO=/dados/sistema_iot.db
+    volumes:
+      - dados_iot:/dados
+    depends_on:
+      - mosquitto
+    networks:
+      - rede_iot
+
+  agente_llm:
+    build:
+      context: ./agente_llm
+    container_name: iot_agente_llm
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - CAMINHO_BANCO=/dados/sistema_iot.db
+      - CAMINHO_AUDITORIA_JSONL=/dados/auditoria.jsonl
+    volumes:
+      - dados_iot:/dados
+    depends_on:
+      - mosquitto
+      - simulador_iot
+    networks:
+      - rede_iot
+
+  ponte_whatsapp:
+    build:
+      context: ./ponte_whatsapp
+    container_name: iot_ponte_whatsapp
+    restart: unless-stopped
+    shm_size: "1gb"
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    volumes:
+      - ./ponte_whatsapp/midia:/app/midia
+      - ./gravacoes:/app/gravacoes
+      - sessao_whatsapp:/app/.wwebjs_auth
+    depends_on:
+      - mosquitto
+    networks:
+      - rede_iot
+
+  sala_3d:
+    build:
+      context: ./sala_3d
+    container_name: iot_sala_3d
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    depends_on:
+      - mosquitto
+    networks:
+      - rede_iot
+
+  gravador_video:
+    build:
+      context: ./gravador_video
+    container_name: iot_gravador_video
+    profiles:
+      - video
+    network_mode: host
+    shm_size: "1gb"
+    env_file:
+      - .env
+    volumes:
+      - ./gravacoes:/gravacoes
+      - ./docs:/saida
+      - dados_iot:/dados:ro
+
+volumes:
+  dados_mosquitto:
+  dados_homeassistant:
+  dados_iot:
+  sessao_whatsapp:
+
+networks:
+  rede_iot:
+    driver: bridge

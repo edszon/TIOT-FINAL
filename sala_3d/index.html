@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sala Inteligente 3D — Gêmeo Digital IoT</title>
+  <link rel="stylesheet" href="estilo.css" />
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Palco 3D em tela cheia -->
+  <div id="container_3d"></div>
+
+  <!-- Barra superior de telemetria -->
+  <header class="barra_superior">
+    <div class="marca">
+      <span class="ponto_status" id="indicador_mqtt"></span>
+      <div>
+        <h1>Sala Inteligente 3D</h1>
+        <p id="subtitulo_conexao">Conectando ao broker MQTT...</p>
+      </div>
+    </div>
+
+    <div class="cards_telemetria">
+      <div class="card_metrica" id="card_temperatura">
+        <span class="rotulo">Temperatura</span>
+        <strong id="valor_temperatura">-- °C</strong>
+      </div>
+      <div class="card_metrica" id="card_umidade">
+        <span class="rotulo">Umidade</span>
+        <strong id="valor_umidade">-- %</strong>
+      </div>
+      <div class="card_metrica">
+        <span class="rotulo">Ruído</span>
+        <strong id="valor_ruido">-- dB</strong>
+      </div>
+      <div class="card_metrica">
+        <span class="rotulo">Sensor</span>
+        <strong id="valor_status_sensor">online</strong>
+      </div>
+    </div>
+
+    <button id="btn_ativar_audio" class="btn_audio" type="button">
+      🔊 Ativar Áudio da Sala
+    </button>
+  </header>
+
+  <!-- Balão do Interfone / Caixa de Som -->
+  <div id="balao_caixa_som" class="balao_caixa oculto">
+    <span class="tag_humor" id="tag_humor_caixa">CALMO</span>
+    <p id="texto_balao_caixa">Caixa de som pronta.</p>
+  </div>
+
+  <!-- Painel esquerdo: Cenários, Dispositivos e Auditoria -->
+  <aside class="painel_flutuante painel_esquerdo" id="painel_esquerdo">
+    <div class="cabecalho_painel">
+      <h2>Controle &amp; Simulação</h2>
+      <button class="btn_recolher" data-alvo="painel_esquerdo" type="button" title="Recolher">◀</button>
+    </div>
+
+    <div class="conteudo_painel">
+      <section class="bloco">
+        <h3>Cenário Climático</h3>
+        <div class="grade_cenarios" id="grade_cenarios">
+          <button class="btn_cenario ativo" data-cenario="normal" type="button">🌤️ Normal</button>
+          <button class="btn_cenario" data-cenario="onda_calor" type="button">🔥 Onda de Calor</button>
+          <button class="btn_cenario" data-cenario="queda_umidade" type="button">🏜️ Queda Umidade</button>
+          <button class="btn_cenario" data-cenario="falha_sensor" type="button">⚠️ Falha Sensor</button>
+          <button class="btn_cenario" data-cenario="modo_festa" type="button">🪩 Modo Festa</button>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <h3>Dispositivos IoT</h3>
+        <div class="lista_dispositivos">
+          <button class="btn_dispositivo" data-dispositivo="ventilador" type="button">
+            <span>🌀 Ventilador</span>
+            <span class="badge_estado" id="estado_ventilador">DESLIGADO</span>
+          </button>
+          <button class="btn_dispositivo" data-dispositivo="lampada" type="button">
+            <span>💡 Lâmpada</span>
+            <span class="badge_estado" id="estado_lampada">LIGADO</span>
+          </button>
+          <button class="btn_dispositivo" data-dispositivo="bomba_agua" type="button">
+            <span>💧 Bomba d'Água</span>
+            <span class="badge_estado" id="estado_bomba_agua">DESLIGADO</span>
+          </button>
+          <button class="btn_dispositivo" data-dispositivo="caixa_som" type="button">
+            <span>🔊 Caixa de Som</span>
+            <span class="badge_estado" id="estado_caixa_som">LIGADO</span>
+          </button>
+        </div>
+        <button id="btn_luz_reativa" class="btn_secundario" type="button">
+          🌈 Alternar Luz Reativa ao Som
+        </button>
+        <button id="btn_testar_caixa" class="btn_secundario" type="button">
+          🎵 Testar Caixa de Som (Interfone)
+        </button>
+      </section>
+
+      <section class="bloco">
+        <h3>Última Auditoria do Agente</h3>
+        <div class="box_auditoria" id="box_auditoria">
+          Aguardando interação via WhatsApp ou simulador...
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Painel direito: Simulador de Grupo WhatsApp (Texto + Voz) -->
+  <aside class="painel_flutuante painel_direito" id="painel_direito">
+    <div class="cabecalho_painel">
+      <h2>Grupo WhatsApp (Simulador)</h2>
+      <button class="btn_recolher" data-alvo="painel_direito" type="button" title="Recolher">▶</button>
+    </div>
+
+    <div class="conteudo_painel conteudo_chat">
+      <div class="seletor_remetente">
+        <label for="select_remetente">Remetente:</label>
+        <select id="select_remetente">
+          <option value="simulador_web">✅ Usuário Autorizado (Grupo)</option>
+          <option value="5599999999999">🚫 Número Não Autorizado (Teste Segurança)</option>
+        </select>
+      </div>
+
+      <div class="mensagens_chat" id="mensagens_chat">
+        <div class="bolha bolha_sistema">
+          Envie comandos em linguagem natural, comandos <code>/</code> ou grave uma mensagem de voz para o agente Gemini!
+        </div>
+      </div>
+
+      <div class="atalhos_rapidos">
+        <button class="chip_atalho" data-msg="Tá quente aí? Liga o ventilador se passar de 28°." type="button">🔥 Calor?</button>
+        <button class="chip_atalho" data-msg="Como foi a temperatura nas últimas 3 horas?" type="button">📈 Histórico</button>
+        <button class="chip_atalho" data-msg="Me avisa quando a umidade cair abaixo de 40%." type="button">💧 Alerta 40%</button>
+        <button class="chip_atalho" data-msg="Liga a bomba d'água por 5 minutos." type="button">🌱 Bomba</button>
+      </div>
+
+      <form class="rodape_chat" id="form_chat">
+        <input
+          type="text"
+          id="input_mensagem"
+          placeholder="Digite mensagem ou /comando..."
+          autocomplete="off"
+        />
+        <button id="btn_gravar_voz" class="btn_voz" type="button" title="Gravar mensagem de voz (Speech-to-Text)">
+          🎙️
+        </button>
+        <button class="btn_enviar" type="submit">Enviar</button>
+      </form>
+      <small id="status_gravacao" class="status_gravacao">Clique em 🎙️ para gravar um áudio</small>
+    </div>
+  </aside>
+
+  <script type="module" src="js/aplicacao.js"></script>
+</body>
+</html>
